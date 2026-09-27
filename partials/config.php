@@ -8,12 +8,15 @@
 
 /*
  * URL path the site is served from — NO trailing slash.
- *   XAMPP local ...... '/ef'
- *   domain root ...... ''
- * This one lives in code (it is a deployment detail). Change it when you deploy.
+ *   XAMPP local (http://localhost/ef/) ...... '/ef'
+ *   live domain (eformics.com) .............. ''
+ * Auto-detected from the request host so a deploy can never overwrite this
+ * with the wrong value again — no manual edit needed either place.
  */
 if (!defined('BASE')) {
-    define('BASE', '/ef');
+    $__host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+    $__isLocal = $__host === 'localhost' || $__host === '127.0.0.1' || str_starts_with($__host, 'localhost:');
+    define('BASE', $__isLocal ? '/ef' : '');
 }
 
 /**
@@ -64,5 +67,6 @@ require_once __DIR__ . '/hero_media.php';
 require_once __DIR__ . '/social_links.php';
 require_once __DIR__ . '/homepage_video.php';
 require_once __DIR__ . '/portfolio.php';
+require_once __DIR__ . '/dev_gallery.php';
 require_once __DIR__ . '/visual_enhance.php';
 require_once __DIR__ . '/seo.php';

@@ -37,6 +37,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
     <a href="<?= admin_url('hero-media/') ?>" class="<?= $navActive === 'hero-media' ? 'active' : '' ?>"><?= adm_icon('image') ?> Page Hero Media</a>
     <a href="<?= admin_url('homepage-video.php') ?>" class="<?= $navActive === 'homepage-video' ? 'active' : '' ?>"><?= adm_icon('video') ?> Homepage Video</a>
     <a href="<?= admin_url('portfolio/') ?>" class="<?= $navActive === 'portfolio' ? 'active' : '' ?>"><?= adm_icon('map') ?> Portfolio</a>
+    <a href="<?= admin_url('dev-gallery/') ?>" class="<?= $navActive === 'dev-gallery' ? 'active' : '' ?>"><?= adm_icon('image') ?> Web Dev Gallery</a>
     <a href="<?= admin_url('visual/ba-index.php') ?>" class="<?= $navActive === 'va-ba' ? 'active' : '' ?>"><?= adm_icon('image') ?> Visual: Before / After</a>
     <a href="<?= admin_url('visual/vid-index.php') ?>" class="<?= $navActive === 'va-vid' ? 'active' : '' ?>"><?= adm_icon('video') ?> Visual: Videos</a>
     <a href="<?= admin_url('social-links/') ?>" class="<?= $navActive === 'social-links' ? 'active' : '' ?>"><?= adm_icon('link') ?> Social Links</a>

@@ -341,3 +341,58 @@ UPDATE seo_pages SET jsonld =
 UPDATE seo_pages SET jsonld =
   '{"@context":"https://schema.org","@type":"Service","serviceType":"Progressive web app development","areaServed":"CA","provider":{"@type":"Organization","name":"Eformics Systems"},"description":"Installable, offline-capable progressive web apps for small and mid-sized businesses."}'
   WHERE page_key = 'services/pwa' AND jsonld IS NULL;
+
+-- ---------------------------------------------------------------------------
+-- Hero-media page registry — unifies with the SEO page list so every page
+-- registered for SEO can also be offered a hero-media slot from one place,
+-- instead of a separate hardcoded PHP list (partials/hero_media.php falls
+-- back to that hardcoded list only if this table/column is unavailable).
+-- ---------------------------------------------------------------------------
+ALTER TABLE seo_pages ADD COLUMN IF NOT EXISTS hero_key VARCHAR(80) NULL AFTER page_label;
+
+UPDATE seo_pages SET hero_key = 'about'               WHERE page_key = 'about'                     AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'contact'              WHERE page_key = 'contact'                    AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'meccora'              WHERE page_key = 'products/meccora'           AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'quotaire'             WHERE page_key = 'products/quotaire'          AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'chantley'             WHERE page_key = 'products/chantley'          AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'recodik'              WHERE page_key = 'products/recodik'           AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'smart-qr-menu'        WHERE page_key = 'products/smart-qr-menu'     AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'development'          WHERE page_key = 'services/development'       AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'web-design'           WHERE page_key = 'services/web-design'        AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'pwa'                  WHERE page_key = 'services/pwa'               AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'visual-enhancement'   WHERE page_key = 'services/visual-enhancement' AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'privacy-policy'       WHERE page_key = 'privacy-policy'             AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'terms'                WHERE page_key = 'terms'                      AND hero_key IS NULL;
+UPDATE seo_pages SET hero_key = 'sitemap'              WHERE page_key = 'sitemap'                    AND hero_key IS NULL;
+
+-- Which OS a verified download was for (Windows/macOS) — informational only.
+ALTER TABLE recodik_downloads ADD COLUMN IF NOT EXISTS platform VARCHAR(10) NULL AFTER verified_at;
+
+-- ---------------------------------------------------------------------------
+-- Dev gallery — a standalone image gallery for services/development.php.
+-- Deliberately separate from portfolio_projects: its own admin section,
+-- its own images, never shared with the Website Designing portfolio.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS dev_gallery (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title       VARCHAR(160) NOT NULL DEFAULT '',
+  image_path  VARCHAR(255) NOT NULL DEFAULT '',
+  image_alt   VARCHAR(200) NOT NULL DEFAULT '',
+  project_url VARCHAR(255) NOT NULL DEFAULT '',
+  client_name VARCHAR(160) NOT NULL DEFAULT '',
+  is_enabled  TINYINT(1)   NOT NULL DEFAULT 1,
+  sort_order  INT          NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_dev_gallery (is_enabled, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO site_settings (setting_key, setting_value) VALUES
+  ('dev_gallery_enabled',  '1'),
+  ('dev_gallery_per_view', '3'),
+  ('dev_gallery_peek',     '0'),
+  ('dev_gallery_autoplay', '1'),
+  ('dev_gallery_interval', '4'),
+  ('dev_gallery_heading',  'Recent work'),
+  ('dev_gallery_intro',    "A few examples of what we've actually shipped.")
+ON DUPLICATE KEY UPDATE setting_key = setting_key;
