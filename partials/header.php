@@ -10,6 +10,7 @@ $products = array_filter([
 ], 'page_is_published', ARRAY_FILTER_USE_KEY);
 
 $services = array_filter([
+    'services/ecommerce'          => ['Ecommerce Development', 'Online stores on ecommercetemplates.com'],
     'services/development'        => ['Custom Development',   'Web apps built around your workflow'],
     'services/web-design'         => ['Website Designing',    'Modern, conversion-ready websites'],
     'services/pwa'                => ['Progressive Web Apps', 'Installable, offline-capable web apps'],

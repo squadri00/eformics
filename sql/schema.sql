@@ -396,3 +396,11 @@ INSERT INTO site_settings (setting_key, setting_value) VALUES
   ('dev_gallery_heading',  'Recent work'),
   ('dev_gallery_intro',    "A few examples of what we've actually shipped.")
 ON DUPLICATE KEY UPDATE setting_key = setting_key;
+
+-- Ecommerce Development service page (registered so it shows in Admin -> SEO -> Pages).
+INSERT INTO seo_pages (page_key, page_path, page_label, published, hero_key, title, meta_description, sitemap_priority, sitemap_changefreq)
+VALUES ('services/ecommerce', '/services/ecommerce.php', 'Ecommerce Development', 1, 'ecommerce',
+  'Ecommerce Development — Online Stores on ecommercetemplates.com | Eformics Systems',
+  'We design and build fast, good-looking online stores on the ecommercetemplates.com platform — your catalogue, checkout and payments, with a live demo store you can try.',
+  0.8, 'monthly')
+ON DUPLICATE KEY UPDATE page_label = VALUES(page_label), hero_key = VALUES(hero_key);

@@ -261,6 +261,16 @@ h3{ font-size:1.28rem; }
 .hero-video > video,
 .hero-video > iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
 .hero-video > video{ object-fit:cover; }
+
+/* Click-to-load facade (thumbnail + play button) shown until the real
+   video is requested — see partials/homepage_video.php. */
+.hero-video-facade{
+  position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; cursor:pointer;
+  background-color:#000; background-size:cover; background-position:center;
+  display:flex; align-items:center; justify-content:center; gap:16px; flex-direction:column;
+}
+.hero-video-facade .hero-video-label{ color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+.hero-video-facade:hover .play-btn{ transform:scale(1.08); background:var(--violet-deep); }
 @media (max-width:640px){ .hero-video{ margin-top:40px; } .hero-video .play-btn{ width:60px; height:60px; } }
 
 /* stacked product mockup visual */
@@ -392,6 +402,7 @@ h3{ font-size:1.28rem; }
 
 /* ---------- STEPS ---------- */
 .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:26px; counter-reset:step; }
+.steps-3{ grid-template-columns:repeat(3,1fr); }
 @media (max-width:900px){ .steps{ grid-template-columns:1fr 1fr; } }
 @media (max-width:560px){ .steps{ grid-template-columns:1fr; } }
 .step{ border-left:2px solid var(--line); padding-left:20px; position:relative; }
@@ -556,7 +567,10 @@ h3{ font-size:1.28rem; }
 .wd-slider-section{ padding-bottom:40px; }
 .wd-slider{ position:relative; }
 .wd-viewport{ overflow:hidden; border-radius:16px; }
-.wd-track{ display:flex; gap:22px; will-change:transform; }
+.wd-track{ display:flex; gap:22px; will-change:transform; cursor:grab; touch-action:pan-y; }
+.wd-track.is-dragging{ cursor:grabbing; user-select:none; }
+.wd-track.is-dragging .wd-slide{ pointer-events:none; }
+.wd-shot img{ -webkit-user-drag:none; }
 .wd-slide{
   flex:0 0 calc((100% - (22px * (var(--wd-spv, 3) - 1))) / var(--wd-spv, 3));
   position:relative; border-radius:16px; overflow:hidden;
@@ -591,6 +605,46 @@ h3{ font-size:1.28rem; }
 .wd-next{ right:12px; }
 @media (max-width:900px){ .wd-slide{ flex-basis:calc((100% - 22px) / 2); } }
 @media (max-width:600px){ .wd-slide{ flex-basis:100%; } }
+/* "Peek" mode — only used when per-view is 1: current slide at 75%, next slide
+   peeks in for the remaining 25%. Wins over the responsive rules above at any
+   screen size (that's the point of a peek carousel). */
+.wd-slider.wd-peek .wd-slide{ flex:0 0 75%; }
+
+/* thumbnail strip under the main slider — click to jump, active one highlighted */
+.wd-thumbs{ display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:22px; }
+.wd-thumb{
+  flex:0 0 168px; aspect-ratio:16/10; padding:0; border-radius:12px; overflow:hidden;
+  border:3px solid transparent; cursor:pointer; background:var(--lavender-2);
+  opacity:.55; transition:opacity .2s, border-color .2s, transform .2s var(--ease);
+}
+.wd-thumb img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:0; }
+.wd-thumb:hover{ opacity:.85; transform:translateY(-2px); }
+.wd-thumb.is-active{ opacity:1; border-color:var(--violet); }
+@media (max-width:900px){ .wd-thumb{ flex:0 0 130px; } }
+@media (max-width:600px){ .wd-thumbs{ gap:10px; } .wd-thumb{ flex:0 0 100px; } }
+
+/* ---------- INFO NOTICE (e.g. SmartScreen/antivirus heads-up) ---------- */
+.notice{
+  display:flex; gap:12px; align-items:flex-start; text-align:left;
+  border:1px solid var(--line); background:var(--lavender);
+  border-radius:12px; padding:14px 16px; margin:0 0 20px;
+  font-size:.88rem; color:var(--ink-soft); line-height:1.55;
+}
+.notice svg{ flex:none; width:20px; height:20px; margin-top:2px; color:var(--violet); }
+.notice strong{ display:block; color:var(--ink); font-size:.92rem; margin-bottom:3px; }
+.notice a{ color:var(--violet); text-decoration:underline; }
+.notice-sm{ padding:11px 14px; font-size:.84rem; margin:14px 0 0; }
+.notice-sm svg{ width:17px; height:17px; }
+
+/* ---------- OS SWITCH (e.g. Windows / macOS download picker) ---------- */
+.seg-toggle{ display:inline-flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--surface); }
+.seg-toggle button{
+  border:none; background:none; padding:9px 20px; border-radius:999px;
+  font:inherit; font-weight:600; font-size:.88rem; color:var(--ink-soft); cursor:pointer;
+  transition:background .2s, color .2s;
+}
+.seg-toggle button.is-active{ background:var(--violet); color:var(--white); }
+.seg-toggle button:not(.is-active):hover{ color:var(--ink); }
 
 /* ---------- CONTACT FORM ---------- */
 .cf-row{ grid-template-columns:1fr 1fr; }
@@ -621,6 +675,12 @@ h3{ font-size:1.28rem; }
 .to-top:hover{ background:var(--violet-deep); transform:translateY(-2px); }
 .to-top svg{ width:20px; height:20px; }
 @media (max-width:640px){ .to-top{ right:16px; bottom:16px; width:42px; height:42px; } }
+
+/* Sits in the same bottom row as the Chantley chat widget's launcher button
+   (bottom:20px/right:20px, 56x56), just to its left — not stacked above it.
+   Matches any Chantley widget by its id prefix (each site gets its own public
+   key), so this activates automatically wherever the embed script is added. */
+body:has([id^="chatbot-pub_"]) .to-top{ bottom:20px; right:88px; }
 
 /* reveal-on-scroll (single quiet effect, not per-card) */
 .reveal{ opacity:0; transform:translateY(16px); transition:opacity .7s var(--ease), transform .7s var(--ease); }
@@ -701,3 +761,18 @@ h3{ font-size:1.28rem; }
   .page-hero-media video,
   .page-hero-media .hero-embed{ width:100%; max-height:320px; object-fit:cover; }
 }
+
+/* ---- Ecommerce Development page: demo-store screenshots ---- */
+.ec-mock{ position:relative; display:block; padding:0 0 26px; }
+.ec-shot{ display:block; }
+.ec-browser{ display:block; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--white); box-shadow:0 24px 60px -24px rgba(22,19,31,.35); }
+.ec-bar{ display:flex; align-items:center; gap:6px; padding:10px 14px; background:var(--lavender-2); border-bottom:1px solid var(--line); }
+.ec-bar i{ width:9px; height:9px; border-radius:50%; background:var(--line); display:block; }
+.ec-bar em{ margin-left:10px; flex:1; font-style:normal; font-size:.74rem; color:var(--ink-soft); background:var(--white); border-radius:999px; padding:3px 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ec-browser img{ display:block; width:100%; height:auto; }
+.ec-phone{ position:absolute; right:-10px; bottom:0; width:27%; border:5px solid var(--ink-fixed); border-radius:22px; overflow:hidden; background:var(--white); box-shadow:0 18px 40px -14px rgba(22,19,31,.5); }
+.ec-phone img{ display:block; width:100%; height:auto; }
+.ec-mock:hover .ec-browser, .ec-shot:hover .ec-browser{ border-color:var(--violet); }
+@media (max-width:900px){ .ec-phone{ right:6px; } }
+.cta-band .btn-outline{ border-color:#fff; color:#fff; }
+.cta-band .btn-outline:hover{ background:#fff; color:var(--ink-fixed); }

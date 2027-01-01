@@ -25,6 +25,7 @@ $fLink = static function (string $key, string $path, string $label): string {
       <div>
         <h4>Services</h4>
         <ul>
+          <?= $fLink('services/ecommerce', '/services/ecommerce.php', 'Ecommerce Development') ?>
           <?= $fLink('services/development', '/services/development.php', 'Custom Development') ?>
           <?= $fLink('services/web-design', '/services/web-design.php', 'Website Designing') ?>
           <?= $fLink('services/pwa', '/services/pwa.php', 'Progressive Web Apps') ?>

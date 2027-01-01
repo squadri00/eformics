@@ -26,6 +26,7 @@ require __DIR__ . '/partials/head.php';
     'products/chantley'     => ['/products/chantley.php', 'Chantley'],
     'products/smart-qr-menu' => ['/products/smart-qr-menu.php', 'Smart QR Menu'],
     'products/recodik'      => ['/products/recodik.php', 'Recodik'],
+    'services/ecommerce'   => ['/services/ecommerce.php', 'Ecommerce Development'],
     'services/development' => ['/services/development.php', 'Custom Development'],
     'services/web-design'  => ['/services/web-design.php', 'Website Designing'],
     'services/pwa'         => ['/services/pwa.php', 'Progressive Web Apps'],

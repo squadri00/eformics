@@ -17,6 +17,7 @@ require __DIR__ . '/partials/head.php';
       <span>3 products in market</span>
       <span>Custom development</span>
       <span>Website design</span>
+      <span>Online stores</span>
       <span>16 years building software</span>
     </div>
     <div class="hero-cta">
@@ -24,8 +25,10 @@ require __DIR__ . '/partials/head.php';
       <a href="#products" class="btn btn-ghost">See our products</a>
     </div>
 
+    <?php /* No .reveal here: this box is above the fold and visible the
+              instant the page loads, so scroll-fade-in only delayed it. */ ?>
     <?php $homeVideo = homepage_video_html(); ?>
-    <div class="hero-video reveal<?= $homeVideo !== '' ? ' has-media' : '' ?>">
+    <div class="hero-video<?= $homeVideo !== '' ? ' has-media' : '' ?>">
       <?php if ($homeVideo !== ''): ?>
         <?= $homeVideo ?>
       <?php else: ?>
@@ -41,6 +44,8 @@ require __DIR__ . '/partials/head.php';
 <?php
 $pubDev    = page_is_published('services/development');
 $pubWebDes = page_is_published('services/web-design');
+$pubEcom   = page_is_published('services/ecommerce');
+$svcCount  = (int) $pubEcom + (int) $pubDev + (int) $pubWebDes;
 
 /* Homepage product cards — data-driven. Add / remove a product here (or
    toggle it in Admin -> SEO) and the grid reflows automatically. Column
@@ -85,6 +90,47 @@ $productCards = array_filter([
 ], 'page_is_published', ARRAY_FILTER_USE_KEY);
 $pcount = count($productCards);
 ?>
+<?php if ($pubEcom || $pubDev || $pubWebDes): ?>
+<section id="services" style="background:var(--lavender);">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Our services</span>
+      <h2>When off-the-shelf isn't the answer, we build it around you.</h2>
+      <p class="lede">Alongside our own products, our team designs and builds online stores, custom software and websites for clients directly.</p>
+    </div>
+    <div class="<?= $svcCount >= 3 ? 'grid-3' : 'grid-2' ?>">
+      <?php if ($pubEcom): ?>
+      <div class="card reveal">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 11.5a2 2 0 0 0 2 1.5h8a2 2 0 0 0 2-1.5L21 7H6"/></svg></div>
+        <h3>Ecommerce Development</h3>
+        <p>Complete online stores built on the ecommercetemplates.com platform &mdash; a custom storefront design, a full shopping cart and checkout, and a back office you can run yourself. Try our live demo store.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:6px;">
+          <a href="https://ectdemo.eformics.com" class="btn btn-primary btn-sm" target="_blank" rel="noopener">View live demo</a>
+          <a href="<?= url('/services/ecommerce.php') ?>" class="plink">Learn more <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <?php endif; ?>
+      <?php if ($pubDev): ?>
+      <div class="card reveal">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4 4 8l4 4M16 4l4 4-4 4M14 4l-4 16"/></svg></div>
+        <h3>Custom Development</h3>
+        <p>Business applications built to automate a specific workflow &mdash; customer portals, internal tools and management systems designed around your process, not a generic template.</p>
+        <a href="<?= url('/services/development.php') ?>" class="plink">Learn more <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <?php endif; ?>
+      <?php if ($pubWebDes): ?>
+      <div class="card reveal">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h11"/></svg></div>
+        <h3>Website Designing</h3>
+        <p>Modern, fast-loading websites that combine clean design with layouts built to convert visitors into leads &mdash; not just look good in a portfolio.</p>
+        <a href="<?= url('/services/web-design.php') ?>" class="plink">Learn more <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <?php if ($pcount): ?>
 <section id="products">
   <div class="container">
@@ -113,43 +159,13 @@ $pcount = count($productCards);
 </section>
 <?php endif; ?>
 
-<?php if ($pubDev || $pubWebDes): ?>
-<section style="background:var(--lavender);">
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Our services</span>
-      <h2>When off-the-shelf isn't the answer, we build it around you.</h2>
-      <p class="lede">Alongside our own products, our team designs and builds custom software and websites for clients directly.</p>
-    </div>
-    <div class="grid-2">
-      <?php if ($pubDev): ?>
-      <div class="card reveal">
-        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4 4 8l4 4M16 4l4 4-4 4M14 4l-4 16"/></svg></div>
-        <h3>Custom Development</h3>
-        <p>Business applications built to automate a specific workflow &mdash; customer portals, internal tools and management systems designed around your process, not a generic template.</p>
-        <a href="<?= url('/services/development.php') ?>" class="plink">Learn more <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <?php endif; ?>
-      <?php if ($pubWebDes): ?>
-      <div class="card reveal">
-        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h11"/></svg></div>
-        <h3>Website Designing</h3>
-        <p>Modern, fast-loading websites that combine clean design with layouts built to convert visitors into leads &mdash; not just look good in a portfolio.</p>
-        <a href="<?= url('/services/web-design.php') ?>" class="plink">Learn more <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <?php endif; ?>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
-
 <section>
   <div class="container">
     <div class="stats-band reveal">
       <div class="stats-grid">
         <div><strong>2009</strong><span>Founded</span></div>
         <div><strong>3</strong><span>Products in market</span></div>
-        <div><strong>2</strong><span>Core services</span></div>
+        <div><strong><?= max(2, $svcCount) ?></strong><span>Core services</span></div>
         <div><strong>16+</strong><span>Years building software</span></div>
       </div>
     </div>

@@ -8,16 +8,24 @@
 
 require_once __DIR__ . '/db.php';
 
-/** Pages that can carry a hero-media slot: key => admin label. */
+/**
+ * Pages that can carry a hero-media slot: key => admin label.
+ * Sourced from seo_pages.hero_key (the same "Pages" registry used by SEO —
+ * add a page there with a hero key and it appears here automatically, no
+ * code change needed). Falls back to this hardcoded list if the database
+ * is unavailable.
+ */
 function page_hero_pages(): array
 {
-    return [
+    $fallback = [
         'about'          => 'About / Who We Are',
         'contact'        => 'Contact',
         'meccora'        => 'Meccora (product)',
         'quotaire'       => 'Quotaire (product)',
         'chantley'       => 'Chantley (product)',
+        'recodik'        => 'Recodik (product)',
         'smart-qr-menu'  => 'Smart QR Menu (product)',
+        'ecommerce'          => 'Ecommerce Development (service)',
         'development'        => 'Custom Development (service)',
         'web-design'         => 'Website Designing (service)',
         'pwa'                => 'Progressive Web Apps (service)',
@@ -26,6 +34,27 @@ function page_hero_pages(): array
         'terms'          => 'Terms of Use',
         'sitemap'        => 'Sitemap',
     ];
+
+    $pdo = db();
+    if (!$pdo) {
+        return $fallback;
+    }
+    try {
+        $rows = $pdo->query(
+            "SELECT hero_key, page_label FROM seo_pages WHERE hero_key IS NOT NULL AND hero_key <> '' ORDER BY page_label"
+        )->fetchAll();
+        if (!$rows) {
+            return $fallback;
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            $out[$r['hero_key']] = $r['page_label'] !== '' ? $r['page_label'] : $r['hero_key'];
+        }
+        return $out;
+    } catch (PDOException $e) {
+        error_log('[hero_media] page_hero_pages: ' . $e->getMessage());
+        return $fallback;
+    }
 }
 
 /** Media types a hero item can be. */
